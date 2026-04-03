@@ -1,4 +1,4 @@
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { db } from "./";
 import {
   ActionLogEntry,
@@ -7,7 +7,6 @@ import {
   tasks,
   users,
 } from "./schema";
-import { GoogleProvider } from "@/lib/google";
 
 export async function getUserByClerkId(clerkId: string) {
   const [user] = await db
@@ -36,12 +35,12 @@ export async function getOrCreateUser(
   return user;
 }
 
-export async function getIntegration(userId: string, provider: GoogleProvider) {
+export async function getIntegration(userId: string, provider: string) {
   const [integration] = await db
     .select()
     .from(integrations)
     .where(
-      and(eq(integrations.userId, userId), eq(integrations.provider, provider)),
+      and(eq(integrations.userId, userId), eq(integrations.provider, provider as "gmail" | "google_calendar")),
     )
     .limit(1);
   return integration ?? null;
@@ -49,7 +48,7 @@ export async function getIntegration(userId: string, provider: GoogleProvider) {
 
 export async function upsertIntegration(data: {
   userId: string;
-  provider: GoogleProvider;
+  provider: "gmail" | "google_calendar";
   accessToken: string;
   refreshToken: string;
   expiresAt: Date;

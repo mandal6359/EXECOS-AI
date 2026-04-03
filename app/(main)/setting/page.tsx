@@ -24,10 +24,10 @@ export default async function SettingsPage() {
 
   const userIntegrations = await getUserIntegrations(user.id);
   const gmailIntegration = userIntegrations.find(
-    (integration: any) => integration.provider === "gmail",
+    (integration: { provider: string }) => integration.provider === "gmail",
   );
   const googleCalendarIntegration = userIntegrations.find(
-    (integration: any) => integration.provider === "google_calendar",
+    (integration: { provider: string }) => integration.provider === "google_calendar",
   );
 
   const providers = [

@@ -33,10 +33,10 @@ export default async function DashboardPage() {
 
   const userIntegrations = await getUserIntegrations(user.id);
   const gmailConnected = userIntegrations.some(
-    (integration: any) => integration.provider === "gmail",
+    (integration: { provider: string }) => integration.provider === "gmail",
   );
   const googleCalendarConnected = userIntegrations.some(
-    (integration: any) => integration.provider === "google_calendar",
+    (integration: { provider: string }) => integration.provider === "google_calendar",
   );
 
   const { has } = await auth();
@@ -77,7 +77,7 @@ export default async function DashboardPage() {
       <div>
         <h1 className="page-title">Dashboard</h1>
         <p className="page-description">
-          Welcome back! Here's what's happening with your AI Agents.
+          Welcome back! Here&rsquo;s what&rsquo;s happening with your AI Agents.
         </p>
       </div>
 

@@ -27,7 +27,7 @@ export function EmailDetail({ email }: EmailDetailProps) {
           <div className="email-subject-row">
             <span className="email-subject">Email ID: {email.emailId || 'N/A'}</span>
             {email.priority && (
-              <Badge variant={priorityColors[email.priority] as any}>
+              <Badge variant={priorityColors[email.priority] || 'default'}>
                 {email.priority}
               </Badge>
             )}

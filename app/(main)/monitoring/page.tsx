@@ -17,6 +17,15 @@ import {
 } from "lucide-react";
 import { redirect } from "next/navigation";
 
+type ProcessedEmail = {
+  emailId: string;
+  priority?: 'high' | 'medium' | 'low';
+  tasksCreated?: number;
+  draftCreated?: boolean;
+  processedAt: Date;
+  [key: string]: any;
+};
+
 export default async function MonitoringPage() {
   const { userId: clerkId } = await auth();
   if (!clerkId) {
@@ -29,7 +38,7 @@ export default async function MonitoringPage() {
 
   const runs = await getAgentRuns(user.id);
 
-  const processedEmals = [];
+  const processedEmals: ProcessedEmail[] = [];
   for (const run of runs) {
     const log = run.actionsLog ?? [];
     for (const entry of log) {
@@ -37,7 +46,7 @@ export default async function MonitoringPage() {
         processedEmals.push({
           ...entry,
           processedAt: run.startedAt,
-        });
+        } as ProcessedEmail);
       }
     }
   }
