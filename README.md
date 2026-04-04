@@ -170,14 +170,10 @@ The agent runs manually from the dashboard, or automatically every 15 minutes vi
 | GET | `/api/auth/google` | Start Google OAuth flow |
 | GET | `/api/auth/google/callback` | OAuth callback handler |
 
-**Cron trigger** (add to `vercel.json`):
-```json
-{
-  "crons": [{ "path": "/api/agents/run", "schedule": "*/15 * * * *" }]
-}
+**Cron trigger** — send a POST with this header:
 ```
-
-Pass `Authorization: Bearer YOUR_CRON_SECRET` header.
+Authorization: Bearer YOUR_CRON_SECRET
+```
 
 ---
 
@@ -191,14 +187,33 @@ Pass `Authorization: Bearer YOUR_CRON_SECRET` header.
 
 ---
 
-## Deployment (Vercel)
+## Deployment (Railway)
 
-1. Push to GitHub
-2. Import repo in Vercel
-3. Add all environment variables from `.env.local`
-4. Update `NEXT_PUBLIC_APP_URL` to your production domain
-5. Update Google OAuth redirect URI to `https://your-domain.com/api/auth/google/callback`
-6. Deploy
+1. Push your code to GitHub
+2. Go to [railway.app](https://railway.app) and create a new project
+3. Click **Deploy from GitHub repo** and select this repo
+4. Add a **PostgreSQL** service inside the same Railway project
+5. Set all environment variables in Railway → your service → **Variables**:
+   - Copy everything from `.env.local`
+   - Set `DATABASE_URL` to the Railway Postgres internal URL (Railway injects this automatically if you link the service)
+   - Set `NEXT_PUBLIC_APP_URL` to your Railway public domain (e.g. `https://execos-ai.up.railway.app`)
+6. Update your Google OAuth redirect URI to `https://your-railway-domain.up.railway.app/api/auth/google/callback`
+7. Railway auto-detects Next.js and builds + deploys on every push to main
+
+### Cron job on Railway
+
+Railway doesn't have built-in cron like Vercel. Use one of these options:
+
+**Option A — Railway Cron Service (recommended)**
+Add a new service in your Railway project with this start command:
+```bash
+curl -X POST https://your-domain.up.railway.app/api/agents/run \
+  -H "Authorization: Bearer YOUR_CRON_SECRET"
+```
+Set the schedule in Railway's cron settings to `*/15 * * * *`.
+
+**Option B — External cron (free)**
+Use [cron-job.org](https://cron-job.org) to hit your endpoint every 15 minutes with the `Authorization` header.
 
 ---
 
