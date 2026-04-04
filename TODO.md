@@ -1,0 +1,1 @@
+✅ Step 1: Create app/auth/[[...sign-in]]/page.tsx (Clerk SignIn catchall)&#10;✅ Step 2: Create app/auth/[[...sign-up]]/page.tsx (Clerk SignUp catchall)&#10;✅ Step 3: Create middleware.ts (root - protect dashboard)

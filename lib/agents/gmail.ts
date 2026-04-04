@@ -13,11 +13,11 @@ export interface ParsedEmail {
 
 export async function fetchUnreadEmails(
   gmail: gmail_v1.Gmail,
-  maxResults = 10
+  maxResults = 50
 ): Promise<ParsedEmail[]> {
   const response = await gmail.users.messages.list({
     userId: 'me',
-    q: 'is:unread newer_than:7d',
+    q: 'is:unread',
     maxResults,
   });
 

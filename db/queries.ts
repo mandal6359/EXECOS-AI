@@ -177,3 +177,19 @@ export async function getUsersWithAgentEnabled() {
       and(eq(users.agentEnabled, true), eq(integrations.provider, "gmail")),
     );
 }
+
+// Returns all Gmail message IDs that have already been processed for a user
+export async function getProcessedEmailIds(userId: string): Promise<Set<string>> {
+  const runs = await db
+    .select({ actionsLog: agentRuns.actionsLog })
+    .from(agentRuns)
+    .where(eq(agentRuns.userId, userId));
+
+  const ids = new Set<string>();
+  for (const run of runs) {
+    for (const entry of run.actionsLog ?? []) {
+      if (entry.emailId) ids.add(entry.emailId);
+    }
+  }
+  return ids;
+}

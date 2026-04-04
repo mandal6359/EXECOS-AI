@@ -1,4 +1,4 @@
-import { completeAgentRun, createAgentRun, createTask } from "@/db/queries";
+import { completeAgentRun, createAgentRun, createTask, getProcessedEmailIds } from "@/db/queries";
 import { getCalendarClient, getGmailClient } from "./google-client";
 import {
   createDraft,
@@ -40,12 +40,19 @@ export async function runAgent(userId: string) {
       };
     }
 
-    //3. fetch unread emails
-    const emails = await fetchUnreadEmails(gmailClient, 10);
+    //3. fetch unread emails and filter out already-processed ones
+    const allUnreadEmails = await fetchUnreadEmails(gmailClient, 50);
+    const processedIds = await getProcessedEmailIds(userId);
+    const emails = allUnreadEmails.filter(e => !processedIds.has(e.id));
+
+    console.log(`[Agent] ${allUnreadEmails.length} unread, ${emails.length} new to process`);
+
     if (emails.length === 0) {
       const run = await completeAgentRun(agentRun.id, {
         status: "success",
-        summary: "No unread emails to process",
+        summary: allUnreadEmails.length > 0
+          ? `${allUnreadEmails.length} unread email${allUnreadEmails.length !== 1 ? "s" : ""} already processed — nothing new`
+          : "No unread emails to process",
         actionsLog: [],
         emailsProcessed: 0,
         tasksCreated: 0,
@@ -55,7 +62,7 @@ export async function runAgent(userId: string) {
       return {
         runId: run.id,
         status: "success" as const,
-        summary: "No unread emails to process",
+        summary: run.summary!,
       };
     }
 

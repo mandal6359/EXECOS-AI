@@ -1,11 +1,11 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
 import { UserButton } from "@clerk/nextjs";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { HomeIcon, MailIcon, SettingsIcon, ZapIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { UpgradeButton } from "@/components/ui/upgrade-button";
 
 export default async function MainLayout({
   children,
@@ -77,9 +77,9 @@ export default async function MainLayout({
                   <span className="font-semibold">Upgrade to Pro</span>
                 </div>
                 <p className="upgrade-card-text">Unlock autonomous AI agents</p>
-                <Button variant="secondary" className="w-full">
-                  <Link href="/#pricing" className="w-full">Upgrade Now</Link>
-                </Button>
+                <UpgradeButton variant="secondary" className="w-full">
+                  Upgrade Now
+                </UpgradeButton>
               </div>
             </div>
           )}

@@ -1,6 +1,7 @@
 import { CalendarEvent } from "./calendar";
 import { ParsedEmail } from "./gmail";
 import { generateText, Output } from "ai";
+import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
 
 const emailAnalysisSchema = z.object({
@@ -76,7 +77,10 @@ export async function analyzeWithAI(
   upcomingEvents: CalendarEvent[],
 ): Promise<EmailAnalysis> {
   let calendarContext = "";
-  const today = new Date().toISOString().split("T")[0];
+  const now = new Date();
+  const today = now.toISOString().split("T")[0];
+  const currentDateTime = now.toISOString(); // full ISO with time
+
   if (upcomingEvents.length > 0) {
     const eventsList = upcomingEvents
       .map(
@@ -90,8 +94,10 @@ export async function analyzeWithAI(
   }
 
   const result = await generateText({
-    model: "anthropic/claude-sonnet-4",
-    prompt: `You are an AI assistant analyzing emails. Today's date is ${today}.
+    model: openai("gpt-4o"),
+    prompt: `You are an AI assistant analyzing emails.
+Current date and time (ISO): ${currentDateTime}
+Today's date: ${today}
 
 Analyze the following email and extract structured information:
 
@@ -105,7 +111,17 @@ ${email.body}${calendarContext}
 
 Instructions:
 - Extract action items for any tasks or requests mentioned.
-- If the email mentions ANY deadline, meeting, or time-sensitive event (e.g. "by Friday", "next Tuesday", "schedule a call"), you MUST create a calendar event for it. Convert relative dates like "Friday" to actual ISO dates based on today's date (${today}).
+- CALENDAR EVENTS (very important): You MUST create a calendar event for ANY of the following:
+  * Meeting invitations or requests ("let's meet", "can we schedule", "meeting on", "call at", "sync on", "Google Meet", "Zoom", "Teams")
+  * Specific dates or times mentioned ("on Monday", "this Friday at 3pm", "next week Tuesday", "April 10th", "today at 5pm", "in 5 minutes")
+  * Deadlines ("by Friday", "due next week", "submit by")
+  * Events, demos, interviews, reviews, or any scheduled activity
+  * Even vague time references like "this week" or "soon" — create an event with your best estimate
+  Convert ALL relative dates AND times to actual ISO datetime strings based on the current datetime (${currentDateTime}).
+  For example: "in 5 minutes" = ${new Date(now.getTime() + 5 * 60000).toISOString()}
+  For meetings with a specific time, set startTime and endTime (default 1 hour duration if not specified).
+  For deadlines without a time, use null for startTime/endTime (all-day event).
+  If the email contains a Google Meet link, Zoom link, or any video call URL, include it in the event description.
 - If a reply is needed, draft a professional response.
 - Categorize the email and set priority based on urgency.`,
     output: Output.object({ schema: emailAnalysisSchema }),

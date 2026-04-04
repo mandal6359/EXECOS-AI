@@ -22,7 +22,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${montserrat.className} antialiased`}>
-        <ClerkProvider appearance={{ theme: shadcn }}>
+        <ClerkProvider
+          signUpUrl="/auth/sign-up"
+          appearance={{ theme: shadcn }}
+        >
           {children}
           <footer className="footer-wrapper">
             <div className="section-heading">

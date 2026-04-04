@@ -15,6 +15,7 @@ import { Mail, Calendar, CheckSquare, Zap, Clock, BarChart } from "lucide-react"
 import Link from "next/link";
 import { InteractiveCarousel } from "@/components/ui/interactive-carousel";
 import { AnimatedFeatureList } from "@/components/ui/animated-feature-list";
+import { UpgradeButton } from "@/components/ui/upgrade-button";
 
 export default async function Home() {
   const { userId } = await auth();
@@ -282,11 +283,9 @@ export default async function Home() {
                 ))}
               </ul>
             </div>
-            <Link href="/auth/sign-up">
-              <Button size="lg" className="w-full">
+            <UpgradeButton size="lg" className="w-full">
                 Start Free Trial
-              </Button>
-            </Link>
+              </UpgradeButton>
           </Card>
         </div>
       </section>
@@ -301,11 +300,9 @@ export default async function Home() {
             Join thousands of professionals using ExecOS AI to automate their
             executive tasks and reclaim their time.
           </p>
-          <Link href="/auth/sign-up">
-            <Button size="lg" className="gap-2">
+          <UpgradeButton size="lg" className="gap-2">
               <Zap className="w-4 h-4" /> Start Your Free Trial
-            </Button>
-          </Link>
+            </UpgradeButton>
         </div>
       </section>
     </div>

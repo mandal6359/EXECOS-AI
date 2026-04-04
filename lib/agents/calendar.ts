@@ -48,18 +48,41 @@ export async function createCalendarEvent(
   const isAllDay = !event.startTime;
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+  // Extract any video call link from description to use as location
+  const meetLinkMatch = event.description?.match(
+    /https?:\/\/(meet\.google\.com|zoom\.us|teams\.microsoft\.com|meet\.jit\.si)[^\s]*/i
+  );
+  const meetLink = meetLinkMatch?.[0] ?? undefined;
+
+  // Smart notification: if event starts within 15 min, notify at 5 min; otherwise 30 min
+  let popupMinutes = 30;
+  if (event.startTime) {
+    const minsUntilStart = (new Date(event.startTime).getTime() - Date.now()) / 60000;
+    if (minsUntilStart <= 15) popupMinutes = 5;
+    else if (minsUntilStart <= 60) popupMinutes = 10;
+  }
+
   const eventBody: calendar_v3.Schema$Event = {
     summary: event.title,
     description: event.description,
+    ...(meetLink && { location: meetLink }),
     start: isAllDay
       ? { date: event.date.split('T')[0] }
       : { dateTime: event.startTime!, timeZone },
     end: isAllDay
       ? { date: event.date.split('T')[0] }
-      : { dateTime: event.endTime ?? new Date(new Date(event.startTime!).getTime() + 60 * 60 * 1000).toISOString(), timeZone },
+      : {
+          dateTime:
+            event.endTime ??
+            new Date(new Date(event.startTime!).getTime() + 60 * 60 * 1000).toISOString(),
+          timeZone,
+        },
     reminders: {
       useDefault: false,
-      overrides: [{ method: 'popup', minutes: 30 }],
+      overrides: [
+        { method: 'popup', minutes: popupMinutes },
+        { method: 'email', minutes: popupMinutes },
+      ],
     },
   };
 
@@ -68,6 +91,6 @@ export async function createCalendarEvent(
     requestBody: eventBody,
   });
 
-  console.log(`[Agent] Created calendar event: "${event.title}"`);
+  console.log(`[Agent] Created calendar event: "${event.title}" (notify ${popupMinutes}min before)`);
   return response.data.id ?? '';
 }
