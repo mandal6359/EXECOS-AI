@@ -18,8 +18,13 @@ import { AnimatedFeatureList } from "@/components/ui/animated-feature-list";
 import { UpgradeButton } from "@/components/ui/upgrade-button";
 
 export default async function Home() {
-  const { userId } = await auth();
-  const isSignedIn = !!userId;
+  let isSignedIn = false;
+  try {
+    const { userId } = await auth();
+    isSignedIn = !!userId;
+  } catch {
+    // Clerk not configured or unavailable — show public landing page
+  }
   return (
     <div className="landing-wrapper">
       <header className="landing-header">

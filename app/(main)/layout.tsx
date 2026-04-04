@@ -13,9 +13,9 @@ export default async function MainLayout({
   children: React.ReactNode;
 }) {
   //check if user is authenticated
-  const { userId, has } = await auth();
+  const { userId } = await auth();
   if (!userId) {
-    redirect("/sign-in");
+    redirect("/auth/sign-in");
   }
 
   //if not, redirect to login
