@@ -35,7 +35,7 @@ export async function getOrCreateUser(
   return user;
 }
 
-export async function getIntegration(userId: string, provider: string) {
+export async function getIntegration(userId: string, provider: "gmail" | "google_calendar") {
   const [integration] = await db
     .select()
     .from(integrations)

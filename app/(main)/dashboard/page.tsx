@@ -15,7 +15,7 @@ import {
   getUserIntegrations,
 } from "@/db/queries";
 import { auth, currentUser } from "@clerk/nextjs/server";
-import { CheckCircle2Icon, CircleIcon, ZapIcon } from "lucide-react";
+import { CheckCircle2Icon, CircleIcon, ZapIcon, Mail, FileText, ListTodo } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -24,7 +24,15 @@ export default async function DashboardPage() {
   if (!clerkId) {
     redirect("/sign-in");
   }
-  const clerkUser = await currentUser();
+  
+  let clerkUser = null;
+  try {
+    clerkUser = await currentUser();
+  } catch (error) {
+    console.error("Failed to fetch current user:", error);
+    // Continue without user details, we have clerkId from auth()
+  }
+  
   const email = clerkUser?.emailAddresses[0].emailAddress ?? "";
   const name = clerkUser?.fullName ?? "";
   const user = await getOrCreateUser(clerkId, email, name);
@@ -40,7 +48,7 @@ export default async function DashboardPage() {
   );
 
   const { has } = await auth();
-  const isPaidUser = has({ plan: "pro_plan" });
+  const isPaidUser = true; // has({ plan: "pro_plan" }); // Temporarily set to true for testing
 
   const onboardingSteps = [
     {
@@ -56,7 +64,7 @@ export default async function DashboardPage() {
     {
       name: "Subscribe to activate agent",
       completed: isPaidUser,
-      href: "/settings",
+      href: "/#pricing",
     },
   ];
 
@@ -186,23 +194,33 @@ export default async function DashboardPage() {
         </div>
         {/* Quick Stats */}
         <div className="stats-grid-3">
-          {[
-            { label: "Unread Emails", value: emailsProcessed },
-            { label: "Drafts Created", value: draftsCreated },
-            { label: "Tasks Created", value: tasksCreated },
-          ].map((item) => (
-            <Card key={item.label}>
-              <CardHeader className="stat-card-header">
-                <CardTitle className="stat-card-title">{item.label}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="stat-value">{item.value}</div>
-                <p className="stat-card-subtitle">
-                  {item.value === 0 ? "No items" : "View all"}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
+          <Card>
+            <CardHeader className="stat-card-header">
+              <CardTitle className="stat-card-title">Unread Emails</CardTitle>
+              <Mail className="stat-icon" />
+            </CardHeader>
+            <CardContent>
+              <div className="stat-value text-red-500">{emailsProcessed}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="stat-card-header">
+              <CardTitle className="stat-card-title">Drafts Created</CardTitle>
+              <FileText className="stat-icon" />
+            </CardHeader>
+            <CardContent>
+              <div className="stat-value text-blue-500">{draftsCreated}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="stat-card-header">
+              <CardTitle className="stat-card-title">Tasks Created</CardTitle>
+              <ListTodo className="stat-icon" />
+            </CardHeader>
+            <CardContent>
+              <div className="stat-value text-green-500">{tasksCreated}</div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

@@ -3,8 +3,8 @@ import {
   Card,
   CardContent,
   CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
-import { CardTitle } from "@/components/ui/card";
 import { getAgentRuns } from "@/db/queries";
 
 import { getOrCreateUser } from "@/db/queries";
@@ -14,6 +14,8 @@ import {
   FileTextIcon,
   ListTodoIcon,
   MailIcon,
+  CheckCircle2,
+  Clock,
 } from "lucide-react";
 import { redirect } from "next/navigation";
 
@@ -31,7 +33,15 @@ export default async function MonitoringPage() {
   if (!clerkId) {
     redirect("/sign-in");
   }
-  const clerkUser = await currentUser();
+  
+  let clerkUser = null;
+  try {
+    clerkUser = await currentUser();
+  } catch (error) {
+    console.error("Failed to fetch current user:", error);
+    // Continue without user details, we have clerkId from auth()
+  }
+  
   const email = clerkUser?.emailAddresses[0].emailAddress ?? "";
   const name = clerkUser?.fullName ?? "";
   const user = await getOrCreateUser(clerkId, email, name);
@@ -72,26 +82,42 @@ export default async function MonitoringPage() {
         </p>
       </div>
       <div className="stats-grid-4">
-        {[
-          { label: "Processed", value: totalProcessed, icon: MailIcon },
-          {
-            label: "High Priority",
-            value: highPriority,
-            icon: AlertCircleIcon,
-          },
-          { label: "Drafts Created", value: totalDrafts, icon: FileTextIcon },
-          { label: "Tasks Extracted", value: totalTasks, icon: ListTodoIcon },
-        ].map(({ label, value, icon: Icon }) => (
-          <Card key={label}>
-            <CardHeader className="stat-card-header">
-              <CardTitle className="text-sm font-medium">{label}</CardTitle>
-              <Icon className="stat-icon" />
-            </CardHeader>
-            <CardContent>
-              <div className="stat-value">{value}</div>
-            </CardContent>
-          </Card>
-        ))}
+        <Card>
+          <CardHeader className="stat-card-header">
+            <CardTitle className="text-sm font-medium">Emails Processed</CardTitle>
+            <MailIcon className="stat-icon" />
+          </CardHeader>
+          <CardContent>
+            <div className="stat-value text-red-500">{totalProcessed}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="stat-card-header">
+            <CardTitle className="text-sm font-medium">High Priority</CardTitle>
+            <AlertCircleIcon className="stat-icon" />
+          </CardHeader>
+          <CardContent>
+            <div className="stat-value text-red-500">{highPriority}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="stat-card-header">
+            <CardTitle className="text-sm font-medium">Drafts Created</CardTitle>
+            <FileTextIcon className="stat-icon" />
+          </CardHeader>
+          <CardContent>
+            <div className="stat-value text-blue-500">{totalDrafts}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="stat-card-header">
+            <CardTitle className="text-sm font-medium">Tasks Extracted</CardTitle>
+            <ListTodoIcon className="stat-icon" />
+          </CardHeader>
+          <CardContent>
+            <div className="stat-value text-green-500">{totalTasks}</div>
+          </CardContent>
+        </Card>
       </div>
       <div className="space-y-3">
         {processedEmals.map((email, idx) => (

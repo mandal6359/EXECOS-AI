@@ -20,11 +20,17 @@ export default async function MainLayout({
 
   //if not, redirect to login
   // if authenticated, show the children
-  const clerkUser = await currentUser();
+  let clerkUser = null;
+  try {
+    clerkUser = await currentUser();
+  } catch (error) {
+    console.error("Failed to fetch current user:", error);
+    // Continue without user details, we have userId from auth()
+  }
 
   //isPaiduser
 
-  const isPaidUser = has({ plan: "pro_plan" });
+  const isPaidUser = true; // Temporarily set to true for development
 
   const navItems = [
     {
@@ -39,7 +45,7 @@ export default async function MainLayout({
     },
     {
       label: "Settings",
-      href: "/settings",
+      href: "/setting",
       icon: SettingsIcon,
     },
   ];

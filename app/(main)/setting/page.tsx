@@ -17,7 +17,15 @@ export default async function SettingsPage() {
   if (!clerkId) {
     redirect("/sign-in");
   }
-  const clerkUser = await currentUser();
+  
+  let clerkUser = null;
+  try {
+    clerkUser = await currentUser();
+  } catch (error) {
+    console.error("Failed to fetch current user:", error);
+    // Continue without user details, we have clerkId from auth()
+  }
+  
   const email = clerkUser?.emailAddresses[0].emailAddress ?? "";
   const name = clerkUser?.fullName ?? "";
   const user = await getOrCreateUser(clerkId, email, name);
