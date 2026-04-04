@@ -638,4 +638,8 @@ For issues, questions, or suggestions:
 
 **Made with ❤️ by ExecOS Team**
 
+This project was built during Oceanlab X CHARUSAT hacks2026 in just 48 hours by Piyush Mandal.
+
+Connect with the developer: [LinkedIn](https://www.linkedin.com/in/piyushmandal)
+
 *Last Updated: April 4, 2026*
