@@ -640,6 +640,17 @@ For issues, questions, or suggestions:
 
 This project was built during Oceanlab X CHARUSAT hacks2026 in just 48 hours by Piyush Mandal.
 
+**Team Details:**
+- **Team Name:** Nullify
+- **Team ID:** COH26042
+- **Team Members:** 
+  - Piyush Mandal ([LinkedIn](https://www.linkedin.com/in/piyushmandal))
+  - Anas Memon ([GitHub](https://github.com/anasmemon6198))
+- **Hackathon Link:** [Oceanlab X CHARUSAT hacks2026](https://hackathon.oceanlab.in/)
+
+**Hackathon Overview:**
+Oceanlab X CHARUSAT hacks2026 was a 48-hour hackathon organized by Oceanlab in partnership with Charotar University of Science and Technology (CHARUSAT), Gujarat, India. It featured sponsors from leading tech companies and attracted participants from universities across India, focusing on innovative solutions in AI, web development, and automation.
+
 Connect with the developer: [LinkedIn](https://www.linkedin.com/in/piyushmandal)
 
 *Last Updated: April 4, 2026*
